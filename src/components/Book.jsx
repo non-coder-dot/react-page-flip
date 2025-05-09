@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useRef } from 'react';
 import HTMLFlipBook from "react-pageflip";
 
 function Book() {
-
   const pokemonData = [
     {
       id: "006",
@@ -48,51 +47,108 @@ function Book() {
     }
   ];
 
-  return (
-    <HTMLFlipBook 
-      width={370} 
-      height={500}
-      maxShadowOpacity={0.5}
-      drawShadow={true}
-      showCover={true}
-      size='fixed'
-    >
-      <div className="page" style={{ background: 'transparent' }}>
-        <div className="page-content cover">
-          <img 
-            src="https://upload.wikimedia.org/wikipedia/commons/9/98/International_Pok%C3%A9mon_logo.svg" 
-            alt="Pokémon Logo" 
-            className="pokemon-logo"
-          />
-        </div>
-      </div>
+  const bookRef = useRef();
+  const [currentPage, setCurrentPage] = useState(0);
+  const totalPages = pokemonData.length + 1; // +1 for cover
 
-      {pokemonData.map((pokemon) => (
-        <div className="page" key={pokemon.id}>
-          <div className="page-content">
-            <div className="pokemon-container">
-              <img 
-                src={`https://www.pokemon.com/static-assets/content-assets/cms2/img/pokedex/full/${pokemon.id}.png`} 
-                alt={pokemon.name} 
-              />
-              <div className="pokemon-info">
-                <h2 className="pokemon-name">{pokemon.name}</h2>
-                <p className="pokemon-number">#{pokemon.id}</p>
-                <div>
-                  {pokemon.types.map((type) => (
-                    <span key={type} className={`pokemon-type type-${type.toLowerCase()}`}>
-                      {type}
-                    </span>
-                  ))}
+  const nextPage = () => {
+    bookRef.current.pageFlip().flipNext();
+  };
+
+  const prevPage = () => {
+    bookRef.current.pageFlip().flipPrev();
+  };
+
+  const goToPage = (e) => {
+    const pageNumber = parseInt(e.target.value);
+    bookRef.current.pageFlip().flip(pageNumber);
+  };
+
+  const onFlip = (e) => {
+    setCurrentPage(e.data);
+  };
+
+  return (
+    <div className="w-full flex flex-col items-center">
+      <HTMLFlipBook
+        width={370}
+        height={500}
+        maxShadowOpacity={0.5}
+        drawShadow={true}
+        showCover={true}
+        size="fixed"
+        ref={bookRef}
+        onFlip={onFlip}
+      >
+        <div className="page" style={{ background: 'transparent' }}>
+          <div className="page-content cover">
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/9/98/International_Pok%C3%A9mon_logo.svg"
+              alt="Pokémon Logo"
+              className="pokemon-logo"
+            />
+          </div>
+        </div>
+
+        {pokemonData.map((pokemon) => (
+          <div className="page" key={pokemon.id}>
+            <div className="page-content">
+              <div className="pokemon-container">
+                <img
+                  src={`https://www.pokemon.com/static-assets/content-assets/cms2/img/pokedex/full/${pokemon.id}.png`}
+                  alt={pokemon.name}
+                />
+                <div className="pokemon-info">
+                  <h2 className="pokemon-name">{pokemon.name}</h2>
+                  <p className="pokemon-number">#{pokemon.id}</p>
+                  <div>
+                    {pokemon.types.map((type) => (
+                      <span key={type} className={`pokemon-type type-${type.toLowerCase()}`}>
+                        {type}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="pokemon-description">{pokemon.description}</p>
                 </div>
-                <p className="pokemon-description">{pokemon.description}</p>
               </div>
             </div>
           </div>
+        ))}
+      </HTMLFlipBook>
+
+      {/* Navigation */}
+      <div className="mt-8 flex flex-col items-center space-y-3 w-full max-w-md">
+        <div className="flex justify-between items-center w-full px-4">
+          <button
+            onClick={prevPage}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+          >
+            ◀ Previous
+          </button>
+
+          <button
+            onClick={nextPage}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+          >
+            Next ▶
+          </button>
         </div>
-      ))}
-    </HTMLFlipBook>
+
+        <input
+          type="range"
+          min={0}
+          max={totalPages - 1}
+          value={currentPage}
+          onChange={goToPage}
+          className="w-full accent-blue-600"
+        />
+
+        <p className="text-sm text-gray-700">
+          Page <span className="font-semibold">{currentPage + 1}</span> of {totalPages}
+        </p>
+      </div>
+    </div>
   );
 }
 
-export default Book
+export default Book;
